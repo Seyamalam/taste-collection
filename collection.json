@@ -1,0 +1,14 @@
+{
+  "name": "Taste Collection",
+  "version": 1,
+  "tastes": [
+    {
+      "id": "ardia-dev",
+      "title": "Ardia",
+      "source": "https://ardia.dev/",
+      "captured": "2026-12-17",
+      "path": "taste/ardia-dev/",
+      "entry": "taste/ardia-dev/index.html"
+    }
+  ]
+}

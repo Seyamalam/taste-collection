@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · Ardia</title>
+<style>
+  @font-face {
+    font-family: "Allo";
+    src: url("fonts/AlloVariableFriendly.woff2") format("woff2");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Martian Mono Variable";
+    src: url("fonts/martian-mono-latin-wght-normal.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --canvas: #ddd6c9; --canvas-ink: #69645a; --canvas-ink-strong: #211d17; --canvas-panel: rgba(250,246,238,.92); --canvas-line: rgba(22,19,15,.12); }
+  :root {
+    --taste-paper: #f1ece2;
+    --taste-ink: #16130f;
+    --taste-ink-soft: #3a372f;
+    --taste-forest: #1e5141;
+    --taste-sun: #fbb927;
+    --taste-golden: #f2d39b;
+    --taste-dusk: #e09f91;
+    --taste-night: #1d2b4c;
+    --taste-night-ink: #efe8dc;
+    --taste-sans: "Allo", "Arial", sans-serif;
+    --taste-mono: "Martian Mono Variable", ui-monospace, monospace;
+    --taste-ease: cubic-bezier(.22,1,.36,1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · Ardia
+Source:   https://ardia.dev/ · captured 2026-12-17 · source capture intentionally omitted from the shared collection
+Feels:    sunny, tactile and hand-painted; a product story moving from morning paper to a midnight mural
+Rules:    - Ink #16130f at 420 on paper #f1ece2; dark bands flip to #efe8dc, never pure white
+          - Display type Allo 740 at 70/68, tracking -0.026em; hero reaches 136/129 at -0.032em
+          - Body 17.3/26.8 at 420; labels 11.8/16.5 at 620, uppercase, tracking +0.065em
+          - Max width 1440 in a 12-column grid; text spans 5–7 columns; torn edges join time-of-day bands
+          - Cards are cream with 1.5px ink at 82%, uneven 7–14px radii, grain and small warm shadows
+          - Motion is slight: 8–12px rise in 320–420ms cubic-bezier(.22,1,.36,1), 60ms stagger
+Swaps:    none; Allo and Martian Mono are OFL fonts, vendored locally with their licences
+Avoid:    glossy gradients, centred body copy, geometric perfection, pure black or white, heavy drop shadows
+Scale:    Signature is drawn at about 2/3 of the 1440px source screen; Type scale keeps source sizes
+-->
+
+<template id="palette" data-name="Palette · paper, paint, sun and night" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .strip { display: flex; height: 118px; overflow: hidden; border-radius: 7px 12px 8px 14px / 11px 7px 13px 8px; outline: 1.5px solid rgb(22 19 15 / .82); }
+    .strip div { position: relative; }
+    .strip div:after { content: ""; position: absolute; inset: 0; opacity: .24; background-image: repeating-linear-gradient(115deg, transparent 0 8px, rgb(255 255 255 / .34) 9px 10px, transparent 11px 19px); mix-blend-mode: soft-light; }
+    .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 18px; height: 14px; border-radius: 4px 7px 5px 8px / 6px 4px 8px 5px; margin-bottom: 7px; outline: 1px solid rgb(22 19 15 / .22); }
+    .keys b { display: block; font-size: 13px; font-weight: 620; }
+    .role { color: var(--taste-ink-soft); font-size: 12px; line-height: 15px; }
+  </style>
+  <div class="wrap">
+    <div class="strip" aria-label="Approximate colour shares across the page">
+      <div style="flex:24;background:#f1ece2"></div><div style="flex:18;background:#f2d39b"></div><div style="flex:15;background:#e09f91"></div><div style="flex:24;background:#1d2b4c"></div><div style="flex:7;background:#faf2df"></div><div style="flex:5;background:#16130f"></div><div style="flex:3;background:#fbb927"></div><div style="flex:2;background:#1e5141"></div><div style="flex:1;background:#b4532a"></div><div style="flex:1;background:#efe8dc"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#f1ece2"></i><b>#f1ece2</b><div class="role">morning paper · page ground</div></div>
+      <div><i style="background:#f2d39b"></i><b>#f2d39b</b><div class="role">golden paint · benchmark band</div></div>
+      <div><i style="background:#e09f91"></i><b>#e09f91</b><div class="role">dusk paint · voices band</div></div>
+      <div><i style="background:#1d2b4c"></i><b>#1d2b4c</b><div class="role">night paint · closing band</div></div>
+      <div><i style="background:#faf2df"></i><b>#faf2df</b><div class="role">card paper · data panels</div></div>
+      <div><i style="background:#16130f"></i><b>#16130f</b><div class="role">ink · type, rules, primary</div></div>
+      <div><i style="background:#fbb927"></i><b>#fbb927</b><div class="role">sun · donate and download accent</div></div>
+      <div><i style="background:#1e5141"></i><b>#1e5141</b><div class="role">forest · links, data, hover wipe</div></div>
+      <div><i style="background:#b4532a"></i><b>#b4532a</b><div class="role">stamp · rare warm mark</div></div>
+      <div><i style="background:#efe8dc"></i><b>#efe8dc</b><div class="role">night ink · dark-band type</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · Allo with Martian Mono data" data-w="620">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .card { padding: 28px; }
+    .family { display: grid; grid-template-columns: auto 1fr; gap: 8px 26px; align-items: end; padding-bottom: 22px; }
+    .aa { font-size: 112px; line-height: .78; letter-spacing: -0.045em; font-weight: 740; }
+    .set { font-size: 15px; line-height: 22px; letter-spacing: .005em; color: var(--taste-ink-soft); word-break: break-all; }
+    .weights { grid-column: 1 / -1; margin-top: 14px; border-top: 1px solid rgb(22 19 15 / .18); }
+    .weights div { display: flex; justify-content: space-between; align-items: baseline; gap: 22px; padding: 8px 0; border-bottom: 1px solid rgb(22 19 15 / .14); font-size: 21px; line-height: 1.2; }
+    .weights span { flex: none; font-size: 12px; font-weight: 420; color: var(--taste-ink-soft); }
+    .mono { margin-top: 24px; padding-top: 20px; border-top: 1.5px solid rgb(22 19 15 / .82); font-family: var(--taste-mono); }
+    .mono .aa { font-size: 72px; letter-spacing: -0.06em; font-weight: 620; }
+    .mono .set { font-family: var(--taste-mono); font-size: 13px; line-height: 20px; }
+    .name { margin-top: 12px; font-family: var(--taste-sans); font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); }
+  </style>
+  <div class="card">
+    <div class="family">
+      <div class="aa">Aa</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div style="font-weight:740">Room for every tab <span>740 · posters and display</span></div>
+        <div style="font-weight:620">Download the browser <span>620 · buttons and labels</span></div>
+        <div style="font-weight:420">Pin pages beside the window. <span>420 · body copy</span></div>
+      </div>
+      <div class="name">Allo by Josh Puckett · SIL Open Font License · no swap</div>
+    </div>
+    <div class="mono family">
+      <div class="aa">0x</div>
+      <div class="set">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789</div>
+      <div class="weights">
+        <div style="font-weight:420">median 42.8s <span>420 · data, commands</span></div>
+        <div style="font-weight:700">brew install bramble <span>700 · emphasis in code</span></div>
+      </div>
+      <div class="name">Martian Mono Variable · SIL Open Font License · no swap</div>
+    </div>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · mural display to mono caption" data-w="720">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .row { display: grid; grid-template-columns: minmax(0,1fr) 220px; align-items: baseline; gap: 24px; padding: 13px 28px; border-top: 1px solid rgb(22 19 15 / .14); }
+    .row:first-child { border-top: 0; padding-top: 26px; }
+    .row:last-child { padding-bottom: 26px; }
+    .label { font-size: 12px; line-height: 16px; color: var(--taste-ink-soft); font-variant-numeric: tabular-nums; }
+    .display { font-weight: 740; font-size: 68px; line-height: .98; letter-spacing: -0.026em; }
+    .hero { font-weight: 740; font-size: 136px; line-height: .95; letter-spacing: -0.032em; }
+    .lede { font-size: 21.8px; line-height: 1.42; letter-spacing: -0.012em; font-weight: 420; }
+    .body { font-size: 17.3px; line-height: 1.55; font-weight: 420; color: var(--taste-ink-soft); }
+    .button { font-size: 15.7px; line-height: 1; letter-spacing: -0.012em; font-weight: 620; }
+    .small { font-size: 13.4px; line-height: 1.45; font-weight: 420; color: var(--taste-ink-soft); }
+    .eyebrow { font-size: 11.8px; line-height: 1.4; letter-spacing: .065em; text-transform: uppercase; font-weight: 620; }
+    .mono { font-family: var(--taste-mono); font-size: 12.5px; line-height: 1.55; font-weight: 420; }
+  </style>
+  <div class="row"><span class="hero">Open.</span><span class="label">hero · 740 · 136/129 at desktop · −0.032em</span></div>
+  <div class="row"><span class="display">Paint the slow web.</span><span class="label">section poster · 740 · 70/68 · −0.026em</span></div>
+  <div class="row"><span class="lede">Keep the pages you use beside the window, not buried in it.</span><span class="label">lede · 420 · 21.8/31 · −0.012em</span></div>
+  <div class="row"><span class="body">Folders, pinned tabs and split views stay close without taking over the page.</span><span class="label">body · 420 · 17.3/26.8 · 0</span></div>
+  <div class="row"><span class="button">Download for Mac</span><span class="label">button · 620 · 15.7/15.7 · −0.012em</span></div>
+  <div class="row"><span class="small">Nightly builds can be rough around the edges.</span><span class="label">small · 420 · 13.4/19.5 · 0</span></div>
+  <div class="row"><span class="eyebrow">Cold launch</span><span class="label">label · 620 · 11.8/16.5 · +0.065em</span></div>
+  <div class="row"><span class="mono">brew install bramble/tap/bramble</span><span class="label">mono data · 420 · 12.5/19.4 · 0</span></div>
+</template>
+
+<template id="signature" data-name="Signature · giant type over a painted meadow" data-w="960">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font-family: var(--taste-sans); overflow: hidden; }
+    .stage { position: relative; height: 590px; overflow: hidden; background: #e9ead9; }
+    canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .copy { position: absolute; left: 30px; top: 34px; width: 380px; z-index: 2; }
+    h2 { margin: 0 0 18px -.035em; font-size: 96px; line-height: .95; letter-spacing: -0.032em; font-weight: 740; }
+    .lede { width: 330px; margin: 0 0 18px; font-size: 15px; line-height: 1.42; letter-spacing: -0.012em; font-weight: 420; }
+    .slip { position: relative; width: fit-content; max-width: 350px; padding: 8px 12px 9px; margin-left: -14px; }
+    .slip:before, .slip:after { content: ""; position: absolute; left: 0; right: 0; z-index: -1; background: var(--taste-paper); opacity: .92; }
+    .slip:before { top: 0; bottom: 50%; clip-path: polygon(0 38%,4% 12%,9% 45%,15% 18%,22% 52%,29% 16%,37% 42%,44% 8%,52% 48%,60% 20%,69% 45%,77% 15%,85% 50%,93% 20%,100% 42%,100% 100%,0 100%); }
+    .slip:after { top: 50%; bottom: 0; clip-path: polygon(0 0,100% 0,100% 58%,94% 82%,88% 48%,80% 86%,72% 44%,63% 80%,55% 52%,47% 90%,38% 48%,30% 84%,21% 50%,14% 82%,7% 45%,0 68%); }
+    .actions { display: flex; align-items: center; gap: 9px; margin-top: 19px; }
+    .btn { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; overflow: hidden; border: 0; border-radius: 7px; background: var(--taste-ink); color: var(--taste-night-ink); font: 620 11.5px/1 var(--taste-sans); letter-spacing: -0.012em; box-shadow: 0 0 0 1px rgb(239 232 220 / .5); cursor: pointer; }
+    .btn:before { content: ""; position: absolute; inset: -2px -24px; z-index: -1; background: var(--taste-forest); transform: translateX(-104%) skew(-12deg); transition: transform .24s var(--taste-ease); }
+    .btn:hover:before, .btn.is-hover:before { transform: translateX(0) skew(-12deg); }
+    .btn:active { transform: scale(.96); }
+    .btn:focus-visible { outline: 2px solid var(--taste-night-ink); outline-offset: 3px; }
+    .btn.secondary { background: rgb(241 236 226 / .86); color: var(--taste-ink); box-shadow: inset 0 0 0 1.5px rgb(22 19 15 / .8); }
+    .btn.secondary:before { background: #e6dfd1; }
+    .meta { align-self: stretch; display: inline-flex; align-items: center; padding-left: 8px; border-left: 1px solid currentColor; opacity: .72; font-size: 9.5px; font-weight: 500; }
+    .edge { position: absolute; left: 0; right: 0; bottom: -1px; height: 42px; z-index: 3; background: var(--taste-paper); clip-path: polygon(0% 43%, 2% 51%, 4% 60%, 6% 51%, 8% 58%, 10% 47%, 12% 53%, 14% 44%, 16% 53%, 18% 54%, 20% 43%, 22% 54%, 24% 54%, 26% 45%, 28% 38%, 30% 38%, 32% 49%, 34% 56%, 36% 51%, 38% 40%, 40% 42%, 42% 62%, 44% 45%, 46% 45%, 48% 60%, 50% 39%, 52% 51%, 54% 61%, 56% 62%, 58% 51%, 60% 57%, 62% 52%, 64% 39%, 66% 48%, 68% 55%, 70% 53%, 72% 60%, 74% 41%, 76% 58%, 78% 49%, 80% 38%, 82% 42%, 84% 61%, 86% 40%, 88% 41%, 90% 38%, 92% 52%, 94% 43%, 96% 55%, 98% 61%, 100% 48%, 100% 100%, 0% 100%); }
+    @media (prefers-reduced-motion: reduce) { .btn, .btn:before { transition: none; } }
+  </style>
+  <div class="stage">
+    <canvas class="meadow" role="img" aria-label="A thickly painted sunny meadow beneath a wide cream sky"></canvas>
+    <div class="copy">
+      <h2>Wide<br>open.</h2>
+      <p class="lede slip">Keep everyday pages in a quiet sidebar. Fold it away when one page needs the whole window.</p>
+      <div class="actions">
+        <button class="btn" type="button">⇩ Download for Mac <span class="meta">DMG</span></button>
+        <button class="btn secondary" type="button">⇩ Nightly <span class="meta">Preview</span></button>
+      </div>
+    </div>
+    <div class="edge"></div>
+  </div>
+</template>
+
+<template id="buttons" data-name="Button · primary, secondary and sun, every state" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-paper); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .grid { display: grid; grid-template-columns: 74px repeat(4, auto); justify-content: start; gap: 13px 14px; padding: 28px; align-items: center; }
+    .tag, .label { font-size: 11px; line-height: 14px; color: var(--taste-ink-soft); }
+    .tag { font-weight: 620; letter-spacing: .065em; text-transform: uppercase; }
+    .btn { --bg: var(--taste-ink); --fg: var(--taste-night-ink); --wipe: var(--taste-forest); position: relative; isolation: isolate; height: 54px; border: 0; border-radius: 10px; overflow: hidden; display: inline-flex; align-items: center; gap: 10px; padding: 0 20px; background: var(--bg); color: var(--fg); font: 620 15.7px/1 var(--taste-sans); letter-spacing: -0.012em; cursor: pointer; transition: transform .15s var(--taste-ease); }
+    .btn:before { content: ""; position: absolute; inset: -2px -24px; z-index: -1; background: var(--wipe); transform: translateX(-104%) skew(-12deg); transition: transform .24s var(--taste-ease); }
+    .btn:hover:before, .btn.is-hover:before { transform: translateX(0) skew(-12deg); }
+    .btn:active, .btn.is-press { transform: scale(.96); }
+    .btn:focus-visible, .btn.is-focus { outline: 2px solid var(--taste-forest); outline-offset: 3px; }
+    .secondary { --bg: var(--taste-paper); --fg: var(--taste-ink); --wipe: #e6dfd1; box-shadow: inset 0 0 0 1.5px var(--taste-ink); }
+    .sun { --bg: var(--taste-sun); --fg: var(--taste-ink); --wipe: #fbcf5b; height: 36px; border-radius: 999px; padding: 0 16px; font-size: 14.1px; }
+    @media (prefers-reduced-motion: reduce) { .btn, .btn:before { transition: none; } }
+  </style>
+  <div class="grid">
+    <span></span><span class="label">rest</span><span class="label">hover wipe</span><span class="label">press</span><span class="label">focus</span>
+    <span class="tag">Primary</span><button class="btn" type="button">Download</button><button class="btn is-hover" type="button">Download</button><button class="btn is-press" type="button">Download</button><button class="btn is-focus" type="button">Download</button>
+    <span class="tag">Secondary</span><button class="btn secondary" type="button">Nightly</button><button class="btn secondary is-hover" type="button">Nightly</button><button class="btn secondary is-press" type="button">Nightly</button><button class="btn secondary is-focus" type="button">Nightly</button>
+    <span class="tag">Sun pill</span><button class="btn sun" type="button">♥ Donate</button><button class="btn sun is-hover" type="button">♥ Donate</button><button class="btn sun is-press" type="button">♥ Donate</button><button class="btn sun is-focus" type="button">♥ Donate</button>
+  </div>
+</template>
+
+<template id="navigation" data-name="Navigation · phone bar with menu and sun pill" data-w="430">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .pad { padding: 20px 16px; }
+    .bar { min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: rgb(241 236 226 / .94); border-bottom: 1px solid rgb(22 19 15 / .1); }
+    .mark { width: 28px; height: 28px; border-radius: 9px 12px 10px 13px / 11px 9px 13px 10px; display: inline-block; background: linear-gradient(180deg,#b8cdd1 0 42%,#f5cf62 42% 50%,#728f56 50%); box-shadow: inset 0 0 0 1px rgb(22 19 15 / .18); }
+    .name { font-size: 17px; font-weight: 740; letter-spacing: -0.02em; margin-right: auto; }
+    a { color: var(--taste-ink); text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--taste-forest); outline-offset: 3px; border-radius: 999px; }
+    .menu { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 540; }
+    .menu svg { display: block; }
+    .heart { width: 44px; height: 44px; border: 0; border-radius: 999px; display: grid; place-items: center; background: var(--taste-sun); color: #9e3f25; font-size: 17px; cursor: pointer; }
+    .send { min-height: 44px; border-radius: 999px; padding: 0 15px; border: 0; display: inline-flex; align-items: center; background: var(--taste-ink); color: var(--taste-night-ink); font: 600 13.5px/1 var(--taste-sans); letter-spacing: -0.01em; cursor: pointer; }
+    .send:hover { background: var(--taste-forest); }
+    .heart:active, .send:active { transform: scale(.96); }
+    @media (prefers-reduced-motion: reduce) { .send, .heart { transition: none; } }
+  </style>
+  <div class="pad">
+    <div class="bar">
+      <span class="mark" aria-hidden="true"></span><a class="name" href="#">Bramble</a>
+      <a class="menu" href="#"><svg width="21" height="15" viewBox="0 0 21 15" aria-hidden="true"><path d="M1 1.5h19M1 7.5h19M1 13.5h19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Menu</a>
+      <button class="heart" type="button" aria-label="Donate">♥</button>
+      <button class="send" type="button">Send to my Mac</button>
+    </div>
+  </div>
+</template>
+
+<template id="browser-ui" data-name="Browser · sidebar, tab strip and reader surface" data-w="680">
+  <style>
+    :host { display: block; background: #e6dfd1; color: var(--taste-ink); font-family: var(--taste-sans); }
+    .pad { padding: 24px; }
+    .window { height: 430px; overflow: hidden; display: grid; grid-template-columns: 190px 1fr; border-radius: 12px; background: #f8f6f2; box-shadow: 0 1px 1px rgb(22 19 15 / .14), 0 22px 44px rgb(22 19 15 / .2); outline: 1px solid rgb(22 19 15 / .16); }
+    .side { background: #e5d6dc; padding: 12px 10px; border-right: 1px solid rgb(22 19 15 / .12); }
+    .side-top { display: flex; gap: 7px; margin-bottom: 15px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #c9aeb9; box-shadow: inset 0 0 0 1px rgb(22 19 15 / .12); }
+    .space { display: flex; align-items: center; gap: 7px; padding: 7px 8px; border-radius: 6px; font-size: 11px; font-weight: 640; color: #66545f; }
+    .space.active { background: rgb(255 255 255 / .43); color: var(--taste-ink); }
+    .tab { display: flex; align-items: center; gap: 7px; min-height: 28px; margin-top: 3px; padding: 4px 7px; border-radius: 5px; font-size: 10.5px; color: #6c6068; }
+    .tab.active { background: #f6eef2; color: var(--taste-ink); box-shadow: 0 1px 2px rgb(22 19 15 / .08); }
+    .favicon { flex: none; width: 13px; height: 13px; border-radius: 4px; background: linear-gradient(135deg,#f4c85e,#5d8a65); }
+    .main { min-width: 0; display: grid; grid-template-rows: 38px 1fr; }
+    .chrome { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #f8f6f2; border-bottom: 1px solid rgb(22 19 15 / .1); }
+    .arrow { color: #8e8b86; font-size: 14px; }
+    .url { flex: 1; height: 24px; display: flex; align-items: center; padding: 0 10px; border-radius: 7px; background: #ebe8e1; color: #696761; font-size: 10.5px; }
+    .page { overflow: hidden; padding: 26px 34px; background: #fffdf9; }
+    .page h3 { margin: 0 0 12px; font-size: 20px; line-height: 1.15; letter-spacing: -0.018em; font-weight: 700; }
+    .page p { max-width: 360px; margin: 0 0 11px; color: #555850; font-size: 9.5px; line-height: 1.55; }
+    .note { margin-top: 18px; padding: 12px; border-left: 2px solid var(--taste-forest); background: #f1efe8; font-size: 9px; color: #5b6056; }
+    a { color: var(--taste-forest); }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--taste-forest); outline-offset: 2px; }
+  </style>
+  <div class="pad">
+    <div class="window" role="img" aria-label="A browser window with a mauve sidebar and a quiet reader page">
+      <div class="side">
+        <div class="side-top"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="space active">⌂ Personal</div><div class="space">▣ Research</div><div class="space">♧ Reading</div>
+        <div style="height:12px"></div>
+        <div class="tab active"><span class="favicon"></span>Field notes</div><div class="tab"><span class="favicon" style="background:linear-gradient(135deg,#a6b96c,#1e5141)"></span>Garden map</div><div class="tab"><span class="favicon" style="background:linear-gradient(135deg,#e09f91,#5d5281)"></span>Weekend plans</div><div class="tab"><span class="favicon" style="background:linear-gradient(135deg,#fbb927,#b4532a)"></span>Release notes</div>
+      </div>
+      <div class="main">
+        <div class="chrome"><span class="arrow">‹</span><span class="arrow">›</span><div class="url">bramble://notes/field-notes</div></div>
+        <article class="page">
+          <h3>Field notes for a calmer web</h3>
+          <p>Keep references beside the page, pin the few things you return to, and let everything else recede.</p>
+          <p>Split view is for comparing sources. Folders are for the threads you mean to pick back up.</p>
+          <div class="note">A small browser surface: warm neutrals, thin rules, quiet type, and almost no chrome.</div>
+        </article>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="benchmark-card" data-name="Card · benchmark verdict with uneven paper edge" data-w="430">
+  <style>
+    :host { display: block; background: var(--taste-golden); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .pad { padding: 28px; }
+    .card { position: relative; overflow: hidden; padding: 19px 20px 18px; border: 1.5px solid rgb(22 19 15 / .82); border-radius: 7px 12px 8px 14px / 11px 7px 13px 8px; background: #faf2df; box-shadow: 0 16px 28px -22px rgb(90 50 20 / .55); }
+    .card:before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; background-image: repeating-linear-gradient(101deg, transparent 0 10px, rgb(90 50 20 / .16) 11px 12px, transparent 13px 24px), repeating-linear-gradient(12deg, transparent 0 15px, rgb(255 255 255 / .32) 16px 17px, transparent 18px 32px); mix-blend-mode: soft-light; }
+    .top { position: relative; display: flex; justify-content: space-between; gap: 14px; align-items: start; }
+    h3 { margin: 0; font-size: 15.7px; line-height: 1.15; letter-spacing: .02em; text-transform: uppercase; font-weight: 740; font-stretch: 85%; }
+    .check { width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--taste-forest); color: var(--taste-night-ink); font-size: 14px; }
+    .verdict { position: relative; margin-top: 18px; font-size: 78px; line-height: .9; letter-spacing: -0.045em; font-weight: 740; }
+    .verdict small { font-size: 22px; letter-spacing: -0.02em; }
+    .context { position: relative; margin: 6px 0 18px; color: #8c6a4c; font-size: 13.8px; line-height: 1.3; }
+    .bars { position: relative; display: grid; gap: 9px; font-family: var(--taste-mono); font-size: 10.5px; }
+    .row { display: grid; grid-template-columns: 78px 1fr 44px; gap: 8px; align-items: center; }
+    .track { height: 6px; border-radius: 99px; background: rgb(22 19 15 / .1); overflow: hidden; }
+    .fill { height: 100%; border-radius: inherit; background: var(--taste-forest); }
+    .slow .fill { background: #b4532a; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--taste-forest); outline-offset: 2px; }
+  </style>
+  <div class="pad">
+    <div class="card">
+      <div class="top"><h3>Cold launch + first paint</h3><span class="check">✓</span></div>
+      <div class="verdict">5×<small> faster</small></div>
+      <p class="context">than the browser it replaces</p>
+      <div class="bars" aria-label="Invented benchmark bars">
+        <div class="row"><span>Bramble</span><span class="track"><span class="fill" style="display:block;width:18%"></span></span><span>0.7s</span></div>
+        <div class="row slow"><span>Chromium</span><span class="track"><span class="fill" style="display:block;width:54%"></span></span><span>2.2s</span></div>
+        <div class="row slow"><span>Arc-like</span><span class="track"><span class="fill" style="display:block;width:88%"></span></span><span>3.6s</span></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="quote-card" data-name="Quote · torn paper voice card on dusk paint" data-w="620">
+  <style>
+    :host { display: block; background: var(--taste-dusk); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .pad { padding: 32px 28px; }
+    .quote { position: relative; padding: 29px 28px 25px; background: var(--taste-paper); clip-path: polygon(0 5%,3% 1%,7% 6%,12% 2%,18% 7%,24% 1%,31% 5%,38% 2%,46% 6%,54% 1%,61% 5%,70% 2%,78% 6%,86% 2%,93% 5%,100% 2%,100% 96%,96% 99%,90% 94%,84% 98%,76% 95%,68% 99%,60% 94%,52% 98%,43% 95%,35% 99%,27% 94%,19% 98%,11% 95%,5% 99%,0 95%); filter: drop-shadow(0 1px 1px rgb(22 19 15 / .1)) drop-shadow(0 16px 28px rgb(74 28 24 / .15)); }
+    .quote:before { content: ""; position: absolute; inset: 0; opacity: .22; pointer-events: none; background-image: repeating-linear-gradient(96deg, transparent 0 8px, rgb(90 50 20 / .12) 9px 10px, transparent 11px 18px); mix-blend-mode: soft-light; }
+    blockquote { position: relative; margin: 0 0 24px; font-size: 19px; line-height: 1.45; letter-spacing: -0.008em; font-weight: 440; }
+    .person { position: relative; display: flex; align-items: center; gap: 13px; }
+    .avatar { width: 44px; height: 44px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 28%,#f8d98c 0 18%,#c96d62 19% 42%,#413f68 43% 100%); box-shadow: inset 0 0 0 1.5px rgb(22 19 15 / .18); }
+    .who { font-size: 14px; line-height: 1.25; font-weight: 700; }
+    .meta { margin-top: 3px; color: var(--taste-ink-soft); font-size: 12.5px; font-weight: 420; }
+    .meta span { font-family: var(--taste-mono); font-size: 10px; letter-spacing: .04em; text-transform: uppercase; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--taste-forest); outline-offset: 2px; }
+  </style>
+  <div class="pad">
+    <div class="quote">
+      <blockquote>“It feels like the browser finally stepped out of the way and left my tabs within reach.”</blockquote>
+      <div class="person"><span class="avatar" aria-hidden="true"></span><div><div class="who">Mina Hartley</div><div class="meta">@minafields · <span>Discord</span></div></div></div>
+    </div>
+  </div>
+</template>
+
+<template id="torn-edge" data-name="Edge · torn paper joins painted bands" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-paper); font-family: var(--taste-sans); color: var(--taste-ink); }
+    .pad { padding: 26px; }
+    .sample { position: relative; height: 250px; overflow: hidden; border-radius: 7px 12px 8px 14px / 11px 7px 13px 8px; outline: 1.5px solid rgb(22 19 15 / .82); }
+    .band { position: absolute; left: 0; right: 0; height: 50%; }
+    .band.one { top: 0; background: var(--taste-golden); }
+    .band.two { bottom: 0; background: var(--taste-dusk); }
+    .band:before { content: ""; position: absolute; inset: 0; opacity: .34; background-image: repeating-linear-gradient(102deg, transparent 0 11px, rgb(22 19 15 / .12) 12px 13px, transparent 14px 27px), repeating-linear-gradient(18deg, transparent 0 14px, rgb(255 255 255 / .22) 15px 16px, transparent 17px 31px); mix-blend-mode: soft-light; }
+    .join { position: absolute; top: calc(50% - 24px); left: 0; right: 0; height: 48px; background: var(--taste-dusk); clip-path: polygon(0% 57%,2% 50%,4% 43%,6% 47%,8% 42%,10% 35%,12% 58%,14% 66%,16% 41%,18% 31%,20% 25%,22% 39%,24% 48%,26% 50%,28% 40%,30% 56%,32% 44%,34% 64%,36% 67%,38% 49%,40% 32%,42% 59%,44% 27%,46% 32%,48% 36%,50% 33%,52% 58%,54% 59%,56% 67%,58% 37%,60% 45%,62% 58%,64% 31%,66% 64%,68% 28%,70% 43%,72% 50%,74% 29%,76% 56%,78% 54%,80% 64%,82% 62%,84% 33%,86% 67%,88% 50%,90% 56%,92% 45%,94% 25%,96% 51%,98% 47%,100% 60%,100% 100%,0 100%); }
+    .caption { position: absolute; left: 22px; bottom: 18px; color: var(--taste-ink); font-size: 13px; line-height: 18px; font-weight: 620; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--taste-forest); outline-offset: 2px; }
+  </style>
+  <div class="pad">
+    <div class="sample" role="img" aria-label="An irregular torn paper join between golden and pink painted bands">
+      <div class="band one"></div><div class="band two"></div><div class="join"></div>
+      <div class="caption">No straight section cuts: the next colour tears upward in a 28–52px edge.</div>
+    </div>
+  </div>
+</template>
+
+<template id="motion" data-name="Motion · hero lines rise, paint slips settle" data-w="500" data-h="300">
+  <style>
+    :host { display: block; position: relative; height: 100%; background: var(--taste-paper); color: var(--taste-ink); font-family: var(--taste-sans); overflow: hidden; }
+    .scene { position: absolute; inset: 0; background: linear-gradient(#dfe5dc 0 45%,#eff0df 45% 58%,#789158 58%); }
+    .scene:before { content: ""; position: absolute; width: 54px; height: 54px; border-radius: 50%; left: 70%; top: 35%; background: var(--taste-sun); box-shadow: 0 0 34px rgb(251 185 39 / .45); }
+    .copy { position: relative; z-index: 1; padding: 38px 34px; }
+    .line { overflow: hidden; font-size: 55px; line-height: .98; letter-spacing: -0.032em; font-weight: 740; }
+    .line span { display: block; transform: translateY(12px); opacity: 0; transition: opacity .38s var(--taste-ease), transform .38s var(--taste-ease); }
+    .line + .line span { transition-delay: .12s; }
+    .slip { width: 235px; margin-top: 18px; padding: 10px 12px; background: rgb(241 236 226 / .88); color: var(--taste-ink-soft); font-size: 13.5px; line-height: 1.35; opacity: 0; transform: translateY(8px); transition: opacity .36s var(--taste-ease) .22s, transform .36s var(--taste-ease) .22s; clip-path: polygon(0 12%,8% 0,20% 8%,34% 2%,48% 9%,63% 0,78% 7%,92% 2%,100% 10%,100% 90%,91% 98%,79% 92%,64% 100%,51% 93%,36% 99%,21% 92%,8% 100%,0 90%); }
+    .on .line span, .on .slip { opacity: 1; transform: translateY(0); }
+    .pause { position: absolute; z-index: 2; right: 14px; bottom: 14px; border: 0; border-radius: 999px; padding: 7px 12px; background: var(--taste-ink); color: var(--taste-night-ink); font: 620 12px/1 var(--taste-sans); cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-forest); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .line span, .slip { transition: none; opacity: 1; transform: none; } }
+  </style>
+  <div class="scene"></div>
+  <div class="copy"><div class="line"><span>A wider</span></div><div class="line"><span>field.</span></div><div class="slip">The copy and controls settle after the headline, barely moving at all.</div></div>
+  <button class="pause" type="button">Pause</button>
+</template>
+
+<template id="application" data-name="Application · sync settings dialog in the same hand" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-night); color: var(--taste-night-ink); font-family: var(--taste-sans); }
+    .pad { padding: 32px 28px; }
+    .dialog { position: relative; padding: 25px 26px 24px; border: 1.5px solid rgb(239 232 220 / .34); border-radius: 7px 12px 8px 14px / 11px 7px 13px 8px; background: #fbf5e8; color: var(--taste-ink); box-shadow: 0 20px 42px -20px rgb(5 8 18 / .72); overflow: hidden; }
+    .dialog:before { content: ""; position: absolute; inset: 0; opacity: .2; background-image: repeating-linear-gradient(101deg, transparent 0 10px, rgb(90 50 20 / .16) 11px 12px, transparent 13px 25px); mix-blend-mode: soft-light; pointer-events: none; }
+    .label { position: relative; margin-bottom: 8px; font-size: 11.8px; line-height: 1.4; letter-spacing: .065em; text-transform: uppercase; font-weight: 620; color: #8c6a4c; }
+    h3 { position: relative; margin: 0 0 8px; font-size: 34px; line-height: .98; letter-spacing: -0.026em; font-weight: 740; }
+    p { position: relative; margin: 0 0 19px; max-width: 390px; color: var(--taste-ink-soft); font-size: 15px; line-height: 1.5; }
+    .row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid rgb(22 19 15 / .16); }
+    .row b { display: block; font-size: 15px; font-weight: 620; }
+    .row span { display: block; margin-top: 2px; color: var(--taste-ink-soft); font-size: 12.5px; }
+    .switch { width: 45px; height: 26px; flex: none; border: 1.5px solid var(--taste-ink); border-radius: 999px; padding: 2px; background: #e6dfd1; cursor: pointer; }
+    .switch i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--taste-ink); transition: transform .18s var(--taste-ease); }
+    .switch[aria-checked="true"] { background: var(--taste-sun); }
+    .switch[aria-checked="true"] i { transform: translateX(18px); }
+    .actions { position: relative; display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .btn { height: 42px; border: 0; border-radius: 10px; padding: 0 16px; font: 620 14px/1 var(--taste-sans); cursor: pointer; }
+    .done { background: var(--taste-ink); color: var(--taste-night-ink); }
+    .later { background: transparent; color: var(--taste-ink); box-shadow: inset 0 0 0 1.5px var(--taste-ink); }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--taste-forest); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .switch i { transition: none; } }
+  </style>
+  <div class="pad">
+    <section class="dialog" aria-label="Invented sync settings dialog">
+      <div class="label">Sync folder</div>
+      <h3>Keep this meadow in step.</h3>
+      <p>Choose what follows you between devices. The folder stays yours; the browser only carries the keys.</p>
+      <div class="row"><div><b>Pinned tabs</b><span>Spaces, folders and favourites</span></div><button class="switch" type="button" role="switch" aria-checked="true" aria-label="Sync pinned tabs"><i></i></button></div>
+      <div class="row"><div><b>Themes</b><span>Colours for each space</span></div><button class="switch" type="button" role="switch" aria-checked="false" aria-label="Sync themes"><i></i></button></div>
+      <div class="actions"><button class="btn later" type="button">Not now</button><button class="btn done" type="button">Save sync</button></div>
+    </section>
+  </div>
+</template>
+
+<script>
+  taste.setup('signature', (root) => {
+    const canvas = root.querySelector('canvas.meadow')
+    const ctx = canvas.getContext('2d')
+    let ro, pw = 0, ph = 0
+    const strokes = []
+    const rnd = (() => { let s = 19; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 })()
+    function make(w, h) {
+      strokes.length = 0
+      for (let i = 0; i < 520; i++) strokes.push({ x: rnd() * w, y: rnd() * h * .58, l: 18 + rnd() * 52, a: -.18 + rnd() * .36, c: rnd(), k: 'sky' })
+      for (let i = 0; i < 1250; i++) strokes.push({ x: rnd() * w, y: h * .52 + rnd() * h * .48, l: 8 + rnd() * 30, a: -.35 + rnd() * .7, c: rnd(), k: 'grass' })
+    }
+    function draw() {
+      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2)
+      if (!w || !h) return
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.lineCap = 'round'
+      if (w !== pw || h !== ph) { pw = w; ph = h; make(w, h) }
+      const sky = ctx.createLinearGradient(0, 0, 0, h * .62)
+      sky.addColorStop(0, '#dce5df'); sky.addColorStop(.48, '#f2edda'); sky.addColorStop(1, '#e4e6c9')
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h)
+      ctx.globalAlpha = .5
+      for (const s of strokes.filter((s) => s.k === 'sky')) {
+        ctx.strokeStyle = s.c < .45 ? '#fff8e9' : s.c < .75 ? '#d5dfd6' : '#f5dfae'
+        ctx.lineWidth = 3 + s.c * 6
+        ctx.beginPath(); ctx.moveTo(s.x - s.l / 2, s.y); ctx.quadraticCurveTo(s.x, s.y - 12 * s.a, s.x + s.l / 2, s.y + 5 * s.a); ctx.stroke()
+      }
+      ctx.globalAlpha = 1
+      const sunX = w * .69, sunY = h * .29, sunR = Math.min(w, h) * .085
+      const glow = ctx.createRadialGradient(sunX, sunY, sunR * .2, sunX, sunY, sunR * 3.2)
+      glow.addColorStop(0, 'rgba(251,185,39,.72)'); glow.addColorStop(1, 'rgba(251,185,39,0)')
+      ctx.fillStyle = glow; ctx.fillRect(sunX - sunR * 3.2, sunY - sunR * 3.2, sunR * 6.4, sunR * 6.4)
+      ctx.fillStyle = '#fbb927'; ctx.beginPath(); ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2); ctx.fill()
+      for (let i = 0; i < 42; i++) {
+        const a = i / 42 * Math.PI * 2, wobble = Math.sin(i * 1.73) * .07 + Math.cos(i * .61) * .04
+        const r0 = sunR * (.92 + wobble), r1 = sunR * (1.04 + wobble)
+        ctx.strokeStyle = i % 3 ? 'rgba(251,185,39,.72)' : 'rgba(255,226,132,.58)'
+        ctx.lineWidth = 2.5 + (i % 5) * .5
+        ctx.beginPath(); ctx.moveTo(sunX + Math.cos(a) * r0, sunY + Math.sin(a) * r0); ctx.lineTo(sunX + Math.cos(a) * r1, sunY + Math.sin(a) * r1); ctx.stroke()
+      }
+      ctx.fillStyle = 'rgba(255,235,145,.42)'; ctx.beginPath(); ctx.arc(sunX - sunR * .25, sunY - sunR * .25, sunR * .62, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = '#557047'
+      ctx.beginPath(); ctx.moveTo(0, h * .58)
+      for (let x = 0; x <= w; x += w / 10) ctx.lineTo(x, h * (.52 + Math.sin(x / w * 4) * .04))
+      ctx.lineTo(w, h); ctx.lineTo(0, h); ctx.closePath(); ctx.fill()
+      ctx.fillStyle = '#314f37'
+      ctx.beginPath(); ctx.moveTo(w * .55, h * .59); ctx.quadraticCurveTo(w * .78, h * .43, w, h * .57); ctx.lineTo(w, h); ctx.lineTo(w * .55, h); ctx.closePath(); ctx.fill()
+      const field = ctx.createLinearGradient(0, h * .52, 0, h)
+      field.addColorStop(0, '#9aab62'); field.addColorStop(.45, '#6f8c4d'); field.addColorStop(1, '#3f6b3f')
+      ctx.fillStyle = field; ctx.fillRect(0, h * .58, w, h * .42)
+      ctx.globalAlpha = .74
+      for (const s of strokes.filter((s) => s.k === 'grass')) {
+        const depth = (s.y / h - .52) / .48
+        ctx.strokeStyle = s.c < .18 ? '#d8bd5c' : s.c < .36 ? '#a6b96c' : s.c < .7 ? '#557d43' : '#2f5637'
+        ctx.lineWidth = 1 + depth * 3.5
+        ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x + Math.sin(s.a) * s.l * .35, s.y - s.l); ctx.stroke()
+      }
+      ctx.globalAlpha = 1
+    }
+    draw()
+    ro = new ResizeObserver(draw)
+    ro.observe(canvas)
+    return () => ro.disconnect()
+  })
+
+  taste.setup('motion', (root) => {
+    const copy = root.querySelector('.copy'), btn = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { copy.classList.add('on'); btn.hidden = true; return }
+    let on = false, paused = false
+    const tick = () => { if (paused) return; on = !on; copy.classList.toggle('on', on) }
+    tick()
+    const id = setInterval(tick, 2100)
+    btn.addEventListener('click', () => { paused = !paused; btn.textContent = paused ? 'Play' : 'Pause' })
+    return () => clearInterval(id)
+  })
+</script>
+</body>
+</html>
