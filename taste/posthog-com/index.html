@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taste · PostHog</title>
+<style>
+  @font-face {
+    font-family: "Nunito Variable";
+    src: url("fonts/nunito-latin-wght-normal.woff2") format("woff2-variations");
+    font-weight: 200 1000;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Nunito Variable";
+    src: url("fonts/nunito-latin-wght-italic.woff2") format("woff2-variations");
+    font-weight: 200 1000;
+    font-style: italic;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Source Code Pro Variable";
+    src: url("fonts/source-code-pro-latin-wght-normal.woff2") format("woff2-variations");
+    font-weight: 200 900;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Reenie Beanie";
+    src: url("fonts/reenie-beanie-latin-400-normal.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root { --canvas: #dfe4d5; --canvas-ink: #6d7165; --canvas-ink-strong: #171811; --canvas-panel: rgba(253,253,248,.94); --canvas-line: rgba(17,17,17,.12); }
+  :root {
+    --taste-ground: #d3dac6;
+    --taste-paper: #fdfdf8;
+    --taste-grass: #91a76d;
+    --taste-ink: #111111;
+    --taste-ink-soft: #65675e;
+    --taste-line: #bfc1b7;
+    --taste-accent: #eb9d2a;
+    --taste-accent-shadow: #cd8407;
+    --taste-blue: #2f80fa;
+    --taste-sans: "Nunito Variable", system-ui, sans-serif;
+    --taste-mono: "Source Code Pro Variable", ui-monospace, monospace;
+    --taste-ease: cubic-bezier(.4,0,.2,1);
+  }
+</style>
+<script src="canvas.js"></script>
+</head>
+<body>
+<!--
+TASTE · PostHog
+Source:   https://posthog.com/ · captured 2026-12-17 · source.png is the reference: not committed, remove it before sharing
+Feels:    cheerful operating-system cosplay; precise SaaS data inside a playful meadow desktop
+Rules:    - Ink #111/#65675e on #d3dac6 and #fdfdf8; hairlines 1px #bfc1b7, never heavy chrome
+          - Sans 500 body; headings 800 at 36/40, tracking -0.025em; mono data 13/18
+          - Desktop margins 8px; app windows 80% wide, radius 20; cards radius 6, shadow 25px/25%
+          - Buttons are physical: #eb9d2a face on #cd8407 base, lifted 4px, 1.5px #b17816
+          - Hover lifts 2px in 200ms cubic-bezier(0,0,.2,1); hand marks draw in 165–420ms ease-out
+Swaps:    RoundHog → Nunito (OFL); RoundHog is source-available and not redistributable
+Avoid:    corporate gradients, sterile geometric minimalism, decorative accents without a job, glossy skeuomorphism
+Scale:    Signature is a 1440×900 desktop composition scaled to 2/3 inside a 960×600 frame
+-->
+
+<template id="source" data-name="Source · first desktop screen" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font: 13px/18px var(--taste-sans); padding: 18px; }
+    img { display: block; width: 100%; border-radius: 6px; outline: 1px solid var(--taste-line); }
+    p { margin: 10px 2px 0; color: var(--taste-ink-soft); }
+  </style>
+  <img src="source.png" alt="Captured first screen of posthog.com, a desktop interface on a meadow wallpaper">
+  <p>1440 × 900 first screen · posthog.com · retained locally only for comparison</p>
+</template>
+
+<template id="palette" data-name="Palette · meadow desktop and toy accents" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font: 13px/18px var(--taste-sans); }
+    .wrap { padding: 26px; }
+    .strip { display: flex; height: 112px; overflow: hidden; border-radius: 6px; outline: 1px solid var(--taste-line); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 16px; margin-top: 20px; }
+    .keys i { display: block; width: 22px; height: 15px; border-radius: 4px; margin-bottom: 7px; outline: 1px solid rgba(17,17,17,.18); }
+    .keys b { display: block; font-size: 13px; font-weight: 700; }
+    .role { color: var(--taste-ink-soft); font-size: 12px; line-height: 15px; }
+  </style>
+  <div class="wrap">
+    <div class="strip" aria-label="Approximate colour shares across the homepage">
+      <div style="flex:25;background:#91a76d"></div><div style="flex:24;background:#d3dac6"></div><div style="flex:16;background:#fdfdf8"></div><div style="flex:10;background:#eeefe9"></div><div style="flex:7;background:#111111"></div><div style="flex:5;background:#65675e"></div><div style="flex:4;background:#eb9d2a"></div><div style="flex:3;background:#0f0f10"></div><div style="flex:2;background:#2f80fa"></div><div style="flex:2;background:#b62ad9"></div><div style="flex:1;background:#f54e00"></div><div style="flex:1;background:#6aa84f"></div>
+    </div>
+    <div class="keys">
+      <div><i style="background:#91a76d"></i><b>#91a76d</b><div class="role">meadow wallpaper · desktop ground</div></div>
+      <div><i style="background:#d3dac6"></i><b>#d3dac6</b><div class="role">reader window · pale green glass</div></div>
+      <div><i style="background:#fdfdf8"></i><b>#fdfdf8</b><div class="role">paper panels · cards and tables</div></div>
+      <div><i style="background:#eeefe9"></i><b>#eeefe9</b><div class="role">input wash · recessed light</div></div>
+      <div><i style="background:#111111"></i><b>#111111</b><div class="role">primary ink · never pure black</div></div>
+      <div><i style="background:#65675e"></i><b>#65675e</b><div class="role">secondary ink · moss grey</div></div>
+      <div><i style="background:#eb9d2a"></i><b>#eb9d2a</b><div class="role">button face · warm orange toy plastic</div></div>
+      <div><i style="background:#0f0f10"></i><b>#0f0f10</b><div class="role">product demo · soft black</div></div>
+      <div><i style="background:#2f80fa"></i><b>#2f80fa</b><div class="role">data blue · selected meaning</div></div>
+      <div><i style="background:#b62ad9"></i><b>#b62ad9</b><div class="role">active tab · playful purple</div></div>
+      <div><i style="background:#f54e00"></i><b>#f54e00</b><div class="role">brand red · rare emphasis</div></div>
+      <div><i style="background:#6aa84f"></i><b>#6aa84f</b><div class="role">success green · checks and live states</div></div>
+    </div>
+  </div>
+</template>
+
+<template id="fonts" data-name="Fonts · rounded sans, code and handwriting" data-w="660">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 26px; display: grid; gap: 22px; }
+    section { border-top: 1px solid var(--taste-line); padding-top: 16px; }
+    section:first-child { border-top: 0; padding-top: 0; }
+    .family { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+    h3 { margin: 0; font-size: 14px; line-height: 20px; font-weight: 700; }
+    .note { color: var(--taste-ink-soft); font-size: 12px; line-height: 16px; }
+    .aa { float: left; font-size: 82px; line-height: .92; font-weight: 800; letter-spacing: -.04em; margin: 0 18px 6px 0; }
+    .sample { font-size: 18px; line-height: 1.45; font-weight: 500; margin: 0 0 12px; }
+    .weights { clear: both; display: grid; gap: 4px; margin-top: 10px; }
+    .weights div { display: grid; grid-template-columns: 58px 1fr; gap: 10px; align-items: baseline; }
+    .weights small { color: var(--taste-ink-soft); font-family: var(--taste-mono); font-size: 11px; }
+    .mono { font-family: var(--taste-mono); }
+    .mono .aa { font-size: 68px; letter-spacing: -.08em; }
+    .hand { font-family: "Reenie Beanie", cursive; }
+    .hand .aa { font-size: 72px; font-weight: 400; letter-spacing: 0; }
+    .hand .sample { font-size: 28px; }
+  </style>
+  <div class="wrap">
+    <section>
+      <div class="family"><h3>Nunito Variable</h3><div class="note">swap for RoundHog · OFL · rounded product voice</div></div>
+      <div class="aa">Aa</div>
+      <p class="sample">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789 &amp;!?@#%—</p>
+      <div class="weights">
+        <div style="font-weight:400"><small>400</small><span>quiet interface copy and fallback text</span></div>
+        <div style="font-weight:500"><small>500</small><span>body copy, desktop labels, navigation</span></div>
+        <div style="font-weight:600"><small>600</small><span>compact links and product labels</span></div>
+        <div style="font-weight:700"><small>700</small><span>card titles, section headings, button faces</span></div>
+        <div style="font-weight:800"><small>800</small><span>hero headlines with tight negative tracking</span></div>
+      </div>
+    </section>
+    <section class="mono">
+      <div class="family"><h3>Source Code Pro Variable</h3><div class="note">same role as source · data, terminal, receipt</div></div>
+      <div class="aa">01</div>
+      <p class="sample">event.capture("signup")<br>0123456789 rows read · uptime · latency</p>
+      <div class="weights">
+        <div style="font-weight:400"><small>400</small><span>terminal and receipt copy</span></div>
+        <div style="font-weight:500"><small>500</small><span>table data and uppercase metric labels</span></div>
+        <div style="font-weight:700"><small>700</small><span>large counters and emphasized totals</span></div>
+      </div>
+    </section>
+    <section class="hand">
+      <div class="family"><h3>Reenie Beanie</h3><div class="note">open handwriting · tiny jokes and receipt notes</div></div>
+      <div class="aa">Th</div>
+      <p class="sample">Thank you for your data — handle it kindly.</p>
+    </section>
+  </div>
+</template>
+
+<template id="type-scale" data-name="Type scale · compact rounded interface" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 26px; }
+    .row { display: grid; grid-template-columns: 142px 1fr; gap: 18px; align-items: baseline; padding: 11px 0; border-top: 1px solid rgba(191,193,183,.55); }
+    .row:first-child { border-top: 0; padding-top: 0; }
+    .meta { color: var(--taste-ink-soft); font: 11px/15px var(--taste-mono); }
+    .h1 { font-size: 36px; line-height: 40px; font-weight: 800; letter-spacing: -.9px; color: #111827; margin: 0; }
+    .h2 { font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.6px; color: #111827; margin: 0; }
+    .h3 { font-size: 18px; line-height: 28px; font-weight: 700; margin: 0; }
+    .lead { font-size: 17px; line-height: 25.5px; font-weight: 500; color: #374151; margin: 0; }
+    .body { font-size: 15px; line-height: 22.5px; font-weight: 500; color: #374151; margin: 0; }
+    .ui { font-size: 13px; line-height: 13px; font-weight: 500; color: #23251d; margin: 0; }
+    .mono { font-family: var(--taste-mono); font-size: 13px; line-height: 18px; font-weight: 500; margin: 0; }
+    .label { font-family: var(--taste-mono); font-size: 14px; line-height: 20px; font-weight: 500; text-transform: uppercase; margin: 0; }
+  </style>
+  <div class="wrap">
+    <div class="row"><div class="meta">hero · 800 · 36/40 · -0.025em</div><h1 class="h1">Memory for every agent</h1></div>
+    <div class="row"><div class="meta">section · 700 · 24/32 · -0.025em</div><h2 class="h2">Ask the product anything</h2></div>
+    <div class="row"><div class="meta">card title · 700 · 18/28 · 0</div><h3 class="h3">Set up without the paperwork</h3></div>
+    <div class="row"><div class="meta">lead · 500 · 17/25.5 · 0</div><p class="lead">Gather product signals, customer context and agent memory in one useful place.</p></div>
+    <div class="row"><div class="meta">body · 500 · 15/22.5 · 0</div><p class="body">Every successful query becomes a little more context for the next person, agent, or oddly confident spreadsheet.</p></div>
+    <div class="row"><div class="meta">navigation · 500 · 13/13 · 0</div><p class="ui">Products&nbsp;&nbsp;Pricing&nbsp;&nbsp;Manual&nbsp;&nbsp;Community</p></div>
+    <div class="row"><div class="meta">data · 500 · 13/18 · 0</div><p class="mono">$pageview · clicked "Start trial" · 3s ago</p></div>
+    <div class="row"><div class="meta">metric · 500 · 14/20 · uppercase</div><p class="label">Rows read</p></div>
+  </div>
+</template>
+
+<template id="signature" data-name="Signature · meadow desktop operating system" data-w="960" data-h="600">
+  <style>
+    :host { display: block; background: var(--taste-grass); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .frame { width: 960px; height: 600px; overflow: hidden; position: relative; background: var(--taste-grass); }
+    .scene { width: 1440px; height: 900px; transform: scale(.6666667); transform-origin: 0 0; position: relative; overflow: hidden; }
+    canvas.wallpaper { position: absolute; inset: 0; width: 1440px; height: 900px; }
+    .taskbar { position: absolute; left: 8px; top: 8px; width: 1424px; height: 40px; box-sizing: border-box; border-radius: 4px; background: #cbd5b9; box-shadow: 0 1px 2px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 8px; color: #23251d; z-index: 3; }
+    .taskmark { width: 34px; height: 28px; display: grid; place-items: center; margin-right: 8px; }
+    .taskmark svg { width: 28px; height: 20px; }
+    .menu { display: flex; align-items: center; gap: 2px; font-size: 13px; line-height: 13px; font-weight: 500; }
+    .menu span { padding: 7px 8px 6px; border-radius: 4px; }
+    .menu span:hover { background: rgba(17,17,17,.06); }
+    .tray { margin-left: auto; display: flex; align-items: center; gap: 13px; }
+    .mini-cta { position: relative; border: 1.5px solid #b17816; border-radius: 6px; background: var(--taste-accent-shadow); padding: 0; font: 700 13px/24px var(--taste-sans); color: #111; cursor: pointer; }
+    .mini-cta span { display: block; transform: translateY(-2px); border: 1.5px solid #b17816; border-radius: 5px; background: var(--taste-accent); padding: 0 9px; transition: transform .2s cubic-bezier(0,0,.2,1); }
+    .mini-cta:hover span { transform: translateY(-3px); }
+    .mini-cta:active span { transform: translateY(-1px); }
+    .trayicon { width: 26px; height: 26px; border-radius: 4px; display: grid; place-items: center; color: #23251d; }
+    .desktop-icons { position: absolute; top: 64px; bottom: 100px; width: 112px; display: flex; flex-direction: column; gap: 22px; z-index: 1; }
+    .desktop-icons.left { left: 12px; align-items: flex-start; }
+    .desktop-icons.right { right: 12px; align-items: flex-end; }
+    .deskicon { width: 88px; color: white; text-align: center; font-size: 13px; line-height: 15px; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.5),0 0 1px rgba(0,0,0,.3); }
+    .deskicon svg { display: block; width: 34px; height: 30px; margin: 0 auto 4px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+    .window { position: absolute; left: 150px; top: 69px; width: 1139px; height: 802px; border-radius: 20px; overflow: hidden; background: var(--taste-ground); box-shadow: 0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1); z-index: 2; }
+    .window:after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(101,103,94,.22); }
+    .wincontrols { position: absolute; right: 18px; top: 14px; display: flex; gap: 16px; z-index: 4; color: #23251d; opacity: .78; }
+    .wincontrols i { display: block; width: 13px; height: 13px; border: 1.8px solid currentColor; border-radius: 2px; }
+    .wincontrols i+x { display: none; }
+    .wincontrols .close { position: relative; border: 0; width: 16px; height: 16px; }
+    .wincontrols .close:before,.wincontrols .close:after { content:""; position:absolute; left:1px; top:7px; width:14px; height:1.8px; background:currentColor; transform:rotate(45deg); }
+    .wincontrols .close:after { transform:rotate(-45deg); }
+    .reader { position: absolute; inset: 0; padding: 48px 80px 16px; box-sizing: border-box; }
+    .brandrow { height: 48px; display: flex; align-items: center; gap: 14px; font-size: 27px; line-height: 32px; font-weight: 800; letter-spacing: -.8px; color: #111827; }
+    .brandmark { width: 34px; height: 28px; display: grid; grid-template-columns: 15px 15px; grid-template-rows: 12px 12px; gap: 4px; }
+    .brandmark i { border-radius: 3px; }
+    .brandmark i:nth-child(1){background:#2f80fa}.brandmark i:nth-child(2){background:#eb9d2a}.brandmark i:nth-child(3){background:#6aa84f}.brandmark i:nth-child(4){background:#111;border-radius:50%}
+    .hero { display: grid; grid-template-columns: 474px 446px; gap: 32px; margin-top: 34px; }
+    h1 { margin: 0; font-size: 36px; line-height: 40px; font-weight: 800; letter-spacing: -.9px; color: #111827; }
+    .blue { color: var(--taste-blue); background: rgba(47,128,250,.1); border-radius: 6px; padding: 0 4px; white-space: nowrap; }
+    .lead { margin: 22px 0 0; font-size: 17px; line-height: 25.5px; font-weight: 500; color: #374151; }
+    .rough { position: relative; white-space: normal; background: linear-gradient(100deg, rgba(247,165,1,.16), rgba(247,165,1,.23)); border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 1px; }
+    .rough svg { display: none; }
+    .rough path { fill: none; stroke: rgba(247,165,1,.18); stroke-width: 10; stroke-linecap: round; }
+    .underline { position: relative; color: var(--taste-ink-soft); }
+    .underline:after { content:""; position:absolute; left:0; right:0; bottom:0; height:4px; background: radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,0) 63%), repeating-linear-gradient(172deg, transparent 0 3px, currentColor 3px 4px, transparent 4px 8px); opacity:.72; }
+    .proof { margin: 30px 0 0; color: var(--taste-ink-soft); font-size: 18px; line-height: 28px; font-weight: 500; }
+    .setup { box-sizing: border-box; min-height: 206px; padding: 16px; border: 1px solid var(--taste-line); border-radius: 6px; background: var(--taste-paper); box-shadow: 0 25px 50px -12px rgba(0,0,0,.25); }
+    .setup h3 { margin: 0 0 10px; font-size: 18px; line-height: 28px; font-weight: 700; color: var(--taste-ink); display: flex; align-items: center; gap: 8px; }
+    .setup h3 .mark { width: 24px; height: 18px; display: inline-block; border-radius: 4px; background: linear-gradient(90deg,#2f80fa 50%,#eb9d2a 0) top/100% 50% no-repeat, linear-gradient(90deg,#6aa84f 50%,#111 0) bottom/100% 50% no-repeat; }
+    .setup ul { list-style: none; margin: 0 0 15px; padding: 0; display: grid; gap: 7px; font-size: 14px; line-height: 20px; font-weight: 500; }
+    .setup li { display: flex; gap: 7px; align-items: flex-start; }
+    .setup li:before { content: "✓"; color: #6aa84f; font-weight: 700; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .push { position: relative; height: 45px; border: 1.5px solid #b17816; border-radius: 8px; background: var(--taste-accent-shadow); padding: 0; cursor: pointer; font: 700 15px/20px var(--taste-sans); color: var(--taste-ink); }
+    .push span { position: absolute; inset: -1.5px; display: grid; place-items: center; border: 1.5px solid #b17816; border-radius: 8px; transform: translateY(-4px); transition: transform .2s cubic-bezier(0,0,.2,1); }
+    .push.orange span { background: var(--taste-accent); }
+    .push.white span { background: #fff; }
+    .push:hover span { transform: translateY(-6px); }
+    .push:active span { transform: translateY(-2px); }
+    .push:focus-visible, .mini-cta:focus-visible { outline: 2px solid var(--taste-blue); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .push span, .mini-cta span { transition: none; } }
+    .tools { display: flex; gap: 18px; align-items: center; margin-top: 66px; color: #65675e; font-size: 14px; line-height: 20px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+    .tools i { display: inline-block; width: 13px; height: 13px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
+    .work { margin-top: 38px; }
+    .work h2 { margin: 0 0 18px; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.6px; color: #111827; }
+    .work h3 { margin: 0 0 8px; font-size: 18px; line-height: 28px; font-weight: 700; color: #111827; }
+    .work p { max-width: 680px; margin: 0; color: var(--taste-ink-soft); font-size: 15px; line-height: 22.5px; font-weight: 500; }
+    .demorow { display: grid; grid-template-columns: 515px 1fr; margin-top: 22px; height: 260px; border-radius: 6px; overflow: hidden; background: var(--taste-paper); outline: 1px solid var(--taste-line); }
+    .darkapp { background: #0f0f10; color: white; padding: 18px; box-sizing: border-box; position: relative; }
+    .darkapp:before { content:""; position:absolute; inset:58px 0 0; background: linear-gradient(90deg,transparent 49%,rgba(255,255,255,.06) 50%,transparent 51%),linear-gradient(0deg,transparent 49%,rgba(255,255,255,.05) 50%,transparent 51%); background-size: 120px 80px; opacity:.7; }
+    .apphead { position: relative; display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600; }
+    .apphead b { width: 28px; height: 28px; border-radius: 50%; background: var(--taste-accent); color: #111; display: grid; place-items: center; font-size: 13px; }
+    .status { margin-left: auto; font-size: 11px; color: #d9d9d9; border: 1px solid #2e2e33; border-radius: 999px; padding: 3px 8px; }
+    .status:before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:#36c46f; margin-right:5px; }
+    .bubble { position: absolute; left: 18px; bottom: 76px; background: #1c1c1e; border: 1px solid #2e2e33; border-radius: 999px; padding: 8px 13px; font-size: 13px; }
+    .inputline { position: absolute; left: 18px; right: 18px; bottom: 20px; height: 38px; border: 1px solid #2e2e33; border-radius: 999px; background: #141416; color: #777; padding: 10px 14px; box-sizing: border-box; font-size: 13px; }
+    .events { font-size: 12px; line-height: 16px; }
+    .eventshead { height: 34px; display: flex; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--taste-line); font-weight: 700; }
+    .eventshead:before { content:""; width: 7px; height: 7px; border-radius: 50%; background: #6aa84f; margin-right: 8px; }
+    .cols,.rowe { display: grid; grid-template-columns: 1.1fr 1.2fr .45fr; gap: 8px; padding: 0 14px; align-items: center; }
+    .cols { height: 28px; color: var(--taste-ink-soft); background: #eeefe9; font-size: 10px; letter-spacing: .03em; }
+    .rowe { height: 34px; border-bottom: 1px solid #e5e7e0; font-weight: 500; }
+    .rowe:first-of-type { background: rgba(247,165,1,.13); }
+    .rowe .event:before { content:""; display:inline-block; width:14px; height:14px; border-radius:4px; background:#2f80fa; margin-right:7px; vertical-align:-3px; }
+    .rowe:nth-child(odd) .event:before { background:#eb9d2a; }
+  </style>
+  <div class="frame">
+    <div class="scene">
+      <canvas class="wallpaper" aria-hidden="true"></canvas>
+      <div class="taskbar">
+        <div class="taskmark" aria-hidden="true"><svg viewBox="0 0 28 20"><path d="M1 18 8 2l4 8L16 2l4 8 4-8 3 16z" fill="#111"/></svg></div>
+        <div class="menu"><span>Products</span><span>Pricing</span><span>Manual</span><span>Community</span><span>Company</span><span>More</span></div>
+        <div class="tray"><button class="mini-cta" type="button"><span>Start free</span></button><span class="trayicon">⌕</span><span class="trayicon">?</span><span class="trayicon">◎</span></div>
+      </div>
+      <div class="desktop-icons left" aria-hidden="true">
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M4 15 17 4l13 11v11H8V15z" fill="#e8ecdf" stroke="#66735a" stroke-width="1.6"/><path d="M13 26v-8h8v8" fill="#cbd5b9"/></svg>Home</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><rect x="5" y="4" width="24" height="22" rx="3" fill="#e8ecdf" stroke="#66735a" stroke-width="1.6"/><path d="m10 11 5 4-5 4M17 20h7" stroke="#465a1c" stroke-width="2" fill="none"/></svg>Console</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M7 19v-5a10 10 0 0 1 20 0v5" fill="none" stroke="#e8ecdf" stroke-width="4"/><path d="M6 17h7v9H7a4 4 0 0 1-4-4v-2a3 3 0 0 1 3-3zm22 0h-7v9h6a4 4 0 0 0 4-4v-2a3 3 0 0 0-3-3z" fill="#cbd5b9" stroke="#66735a"/></svg>Agents</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><rect x="6" y="4" width="22" height="23" rx="3" fill="#e8ecdf" stroke="#66735a" stroke-width="1.6"/><path d="M11 11h12M11 16h12M11 21h7" stroke="#465a1c" stroke-width="1.7"/></svg>Manual</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><rect x="4" y="6" width="26" height="18" rx="2" fill="#252525" stroke="#e8ecdf" stroke-width="1.5"/><circle cx="11" cy="13" r="3" fill="#f54e00"/><circle cx="20" cy="13" r="3" fill="#ffbc00"/><path d="M7 21h20" stroke="#2f80fa" stroke-width="3"/></svg>Demo</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M8 5h18v21H8z" fill="#e8ecdf" stroke="#66735a"/><path d="M12 10h10M12 15h10M12 20h6" stroke="#66735a"/></svg>Pricing</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M8 5c6-2 12-2 18 0v21c-6-2-12-2-18 0z" fill="#e8ecdf" stroke="#66735a"/><path d="M17 4v21" stroke="#66735a"/></svg>Field notes</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><circle cx="17" cy="12" r="7" fill="#e8ecdf" stroke="#66735a"/><path d="M7 27c2-6 17-6 20 0" fill="#e8ecdf" stroke="#66735a"/></svg>Talk to a human</div>
+      </div>
+      <div class="desktop-icons right" aria-hidden="true">
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M7 25V9l10-5 10 5v16z" fill="#e8ecdf" stroke="#66735a"/><path d="M10 11h14M10 16h14M10 21h9" stroke="#66735a"/></svg>About</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M8 6h18v19H8z" fill="#e8ecdf" stroke="#66735a"/><path d="M12 11h10M12 16h10M12 21h5" stroke="#66735a"/><path d="m23 4 3 3" stroke="#66735a"/></svg>Changelog</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M8 5c5-2 13-2 18 0v21c-5-2-13-2-18 0z" fill="#e8ecdf" stroke="#66735a"/><path d="M17 5v20M11 11h4M20 11h4M11 16h4M20 16h4" stroke="#66735a"/></svg>Handbook</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M8 7h18v18H8z" fill="#e8ecdf" stroke="#66735a"/><path d="M8 12h18M13 7v18" stroke="#66735a"/><circle cx="22" cy="19" r="3" fill="#eb9d2a"/></svg>Store</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><circle cx="17" cy="15" r="10" fill="#e8ecdf" stroke="#66735a"/><path d="m13 15 3 3 6-7" fill="none" stroke="#6aa84f" stroke-width="2"/></svg>Careers</div>
+        <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M9 5h16v21H9z" fill="#e8ecdf" stroke="#66735a"/><path d="M7 8h20M12 26V5" stroke="#66735a"/><path d="M13 11h8v10h-8z" fill="#cbd5b9"/></svg>Trash</div>
+      </div>
+      <section class="window" aria-label="Recreated desktop application window">
+        <div class="wincontrols"><i></i><span class="close"></span></div>
+        <div class="reader">
+          <div class="brandrow"><span class="brandmark"><i></i><i></i><i></i><i></i></span>Fieldkit</div>
+          <div class="hero">
+            <div>
+              <h1>Your product's <span class="blue">memory</span></h1>
+              <p class="lead">Fieldkit gathers your <span class="rough">analytics, errors, replays, and business data</span> so people and <span class="underline">agents</span> know what happened.</p>
+              <p class="proof">Join thousands of teams shipping with a little less guessing.</p>
+            </div>
+            <div class="setup">
+              <h3>Set up <span class="mark" aria-hidden="true"></span> for free</h3>
+              <ul><li>Most teams pay nothing to start</li><li>No credit card required</li><li>The installer writes the tedious bits</li></ul>
+              <div class="actions"><button type="button" class="push orange"><span>Start free</span></button><button type="button" class="push white"><span>Install for me</span></button></div>
+            </div>
+          </div>
+          <div class="tools" aria-hidden="true"><span>Built-in tools:</span><span><i style="background:#f5a623"></i>Replay</span><span><i style="background:#f54e00"></i>Errors</span><span><i style="background:#36c46f"></i>Analytics</span><span><i style="background:#2f80fa"></i>Flags</span><span><i style="background:#b62ad9"></i>Tests</span><span><i style="background:#8567ff"></i>Surveys</span></div>
+          <div class="work">
+            <h2>How Fieldkit works</h2>
+            <h3>1. Collect the useful signals</h3>
+            <p>Product events arrive with revenue, support and warehouse context already attached — no archaeology required.</p>
+            <div class="demorow">
+              <div class="darkapp"><div class="apphead"><b>✳</b>Retrieval <span class="status">14 agents online</span></div><div class="bubble">Where should the next useful answer go?</div><div class="inputline">Ask about the launch…</div></div>
+              <div class="events"><div class="eventshead">Live events</div><div class="cols"><span>EVENT</span><span>PERSON</span><span>WHEN</span></div><div class="rowe"><span class="event">$pageview /tour</span><span>jo@example.com</span><span>now</span></div><div class="rowe"><span class="event">$autocapture clicked "Start"</span><span>lee@example.com</span><span>3s</span></div><div class="rowe"><span class="event">$autocapture opened docs</span><span>sam@example.com</span><span>5s</span></div><div class="rowe"><span class="event">$pageview /pricing</span><span>max@example.com</span><span>8s</span></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</template>
+
+<template id="buttons" data-name="Buttons · physical orange press" data-w="470">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 30px; display: grid; gap: 22px; }
+    .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .push { position: relative; min-width: 168px; height: 46px; border: 1.5px solid #b17816; border-radius: 8px; background: var(--taste-accent-shadow); padding: 0; cursor: pointer; font: 700 15px/20px var(--taste-sans); color: var(--taste-ink); transition: filter .15s var(--taste-ease); }
+    .push span { position: absolute; inset: -1.5px; display: grid; place-items: center; border: 1.5px solid #b17816; border-radius: 8px; transform: translateY(-4px); transition: transform .2s cubic-bezier(0,0,.2,1), background-color .15s var(--taste-ease); }
+    .push.orange span { background: var(--taste-accent); }
+    .push.white span { background: white; }
+    .push:hover span { transform: translateY(-6px); }
+    .push:active span, .push.pressed span { transform: translateY(-2px); transition-duration: 100ms; }
+    .push:focus-visible, .small:focus-visible, .link:focus-visible { outline: 2px solid var(--taste-blue); outline-offset: 3px; }
+    .push[disabled] { cursor: not-allowed; filter: saturate(.2) opacity(.55); }
+    .push[disabled] span { transform: translateY(-4px); }
+    .small { position: relative; border: 1.5px solid #b17816; border-radius: 6px; background: var(--taste-accent-shadow); padding: 0; font: 700 13px/24px var(--taste-sans); color: #111; cursor: pointer; }
+    .small span { display: block; transform: translateY(-2px); border: 1.5px solid #b17816; border-radius: 5px; background: var(--taste-accent); padding: 0 10px; transition: transform .2s cubic-bezier(0,0,.2,1); }
+    .small:hover span { transform: translateY(-3px); }
+    .small:active span { transform: translateY(-1px); }
+    @media (prefers-reduced-motion: reduce) { .push span, .small span { transition: none; } }
+    .link { color: #111827; font-size: 14px; font-weight: 600; text-underline-offset: 3px; }
+    .link:hover { color: var(--taste-blue); }
+    .caption { color: var(--taste-ink-soft); font-size: 12px; }
+  </style>
+  <div class="wrap">
+    <div class="row"><button type="button" class="push orange"><span>Start free</span></button><button type="button" class="push white"><span>Install for me</span></button></div>
+    <div class="row"><button type="button" class="push orange pressed"><span>Pressed</span></button><button type="button" class="push orange" disabled><span>Disabled</span></button></div>
+    <div class="row"><button type="button" class="small"><span>Start free</span></button><a class="link" href="#buttons">Read the manual</a><span class="caption">large faces lift 4px; hover reaches 6px</span></div>
+  </div>
+</template>
+
+<template id="navigation" data-name="Navigation · taskbar and desktop icons" data-w="640">
+  <style>
+    :host { display: block; background: var(--taste-grass); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 24px; }
+    .taskbar { height: 40px; box-sizing: border-box; border-radius: 4px; background: #cbd5b9; box-shadow: 0 1px 2px rgba(0,0,0,.05); display: flex; align-items: center; padding: 0 8px; color: #23251d; }
+    .mark { width: 34px; height: 28px; display: grid; place-items: center; margin-right: 8px; }
+    .mark svg { width: 27px; height: 19px; }
+    .menu { display: flex; align-items: center; gap: 2px; font-size: 13px; line-height: 13px; font-weight: 500; }
+    .menu a, .menu button { appearance: none; border: 0; background: transparent; color: inherit; font: inherit; text-decoration: none; padding: 7px 8px 6px; border-radius: 4px; cursor: pointer; }
+    .menu a:hover, .menu button:hover { background: rgba(17,17,17,.06); }
+    .menu [aria-current="page"] { background: rgba(17,17,17,.08); }
+    .menu a:focus-visible, .menu button:focus-visible { outline: 2px solid var(--taste-blue); outline-offset: 1px; }
+    .tray { margin-left: auto; display: flex; gap: 8px; color: #23251d; }
+    .tray span { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 4px; }
+    .icons { margin-top: 28px; display: flex; gap: 34px; align-items: flex-start; }
+    .deskicon { width: 78px; color: white; text-align: center; font-size: 13px; line-height: 15px; font-weight: 500; text-shadow: 0 1px 3px rgba(0,0,0,.5),0 0 1px rgba(0,0,0,.3); }
+    .deskicon svg { display: block; width: 39px; height: 34px; margin: 0 auto 5px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.28)); }
+    .note { margin-top: 22px; color: white; text-shadow: 0 1px 3px rgba(0,0,0,.5); font-size: 13px; }
+  </style>
+  <div class="wrap">
+    <div class="taskbar">
+      <div class="mark" aria-hidden="true"><svg viewBox="0 0 28 20"><path d="M1 18 8 2l4 8L16 2l4 8 4-8 3 16z" fill="#111"/></svg></div>
+      <nav class="menu" aria-label="Product"><a href="#navigation" aria-current="page">Products</a><button type="button">Pricing</button><button type="button">Manual</button><button type="button">Community</button><button type="button">Company</button><button type="button">More</button></nav>
+      <div class="tray"><span>⌕</span><span>?</span><span>◎</span></div>
+    </div>
+    <div class="icons">
+      <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M4 15 17 4l13 11v11H8V15z" fill="#e8ecdf" stroke="#66735a" stroke-width="1.6"/><path d="M13 26v-8h8v8" fill="#cbd5b9"/></svg>Home</div>
+      <div class="deskicon"><svg viewBox="0 0 34 30"><rect x="5" y="4" width="24" height="22" rx="3" fill="#e8ecdf" stroke="#66735a" stroke-width="1.6"/><path d="m10 11 5 4-5 4M17 20h7" stroke="#465a1c" stroke-width="2" fill="none"/></svg>Console</div>
+      <div class="deskicon"><svg viewBox="0 0 34 30"><path d="M7 19v-5a10 10 0 0 1 20 0v5" fill="none" stroke="#e8ecdf" stroke-width="4"/><path d="M6 17h7v9H7a4 4 0 0 1-4-4v-2a3 3 0 0 1 3-3zm22 0h-7v9h6a4 4 0 0 0 4-4v-2a3 3 0 0 0-3-3z" fill="#cbd5b9" stroke="#66735a"/></svg>Agents</div>
+      <div class="deskicon"><svg viewBox="0 0 34 30"><rect x="6" y="4" width="22" height="23" rx="3" fill="#e8ecdf" stroke="#66735a" stroke-width="1.6"/><path d="M11 11h12M11 16h12M11 21h7" stroke="#465a1c" stroke-width="1.7"/></svg>Manual</div>
+    </div>
+    <div class="note">Desktop labels stay white with a soft black shadow; chrome stays flat and mossy.</div>
+  </div>
+</template>
+
+<template id="tabs" data-name="Tabs · purple product carousel" data-w="650">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .tablist { display: grid; grid-template-columns: repeat(3,1fr); align-items: end; height: 40px; }
+    .tab { border: 0; background: transparent; color: var(--taste-ink-soft); font: 600 14px/20px var(--taste-sans); padding: 10px 12px; border-radius: 6px 6px 0 0; cursor: pointer; }
+    .tab[aria-selected="true"] { background: #b62ad9; color: white; }
+    .tab:hover:not([aria-selected="true"]) { color: var(--taste-ink); background: rgba(17,17,17,.05); }
+    .tab:focus-visible { outline: 2px solid var(--taste-blue); outline-offset: 2px; }
+    .panel { min-height: 220px; border: 6px solid #b62ad9; border-top-width: 7px; border-radius: 4px 8px 8px 8px; background: var(--taste-paper); display: grid; grid-template-columns: 1.1fr .9fr; overflow: hidden; }
+    .demo { margin: 22px; border: 1px solid var(--taste-line); border-radius: 6px; background: #eeefe9; padding: 14px; box-sizing: border-box; }
+    .demo .bar { height: 30px; border: 1px solid #d2d3cc; border-radius: 5px; background: white; margin-bottom: 12px; display: flex; align-items: center; padding: 0 10px; color: var(--taste-ink-soft); font-size: 12px; }
+    .demo .input { height: 82px; border: 1px solid #d2d3cc; border-radius: 6px; background: white; padding: 10px; color: var(--taste-ink-soft); font-size: 13px; }
+    .copy { padding: 24px 24px 20px 0; }
+    .copy h3 { margin: 0 0 8px; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.6px; color: #111827; }
+    .copy p { margin: 0 0 18px; color: var(--taste-ink-soft); font-size: 15px; line-height: 22.5px; font-weight: 500; }
+    .copy a { color: #111827; font-weight: 600; text-underline-offset: 3px; }
+  </style>
+  <div class="wrap">
+    <div class="tablist" role="tablist" aria-label="Product stories">
+      <button class="tab" type="button" role="tab" aria-selected="true">Ask the product</button>
+      <button class="tab" type="button" role="tab" aria-selected="false">Give agents context</button>
+      <button class="tab" type="button" role="tab" aria-selected="false">Ship the answer</button>
+    </div>
+    <div class="panel">
+      <div class="demo"><div class="bar">Why did activation rise after the quiet release?</div><div class="input">Add context, compare cohorts, then ask the awkward follow-up.</div></div>
+      <div class="copy"><h3>Ask the product anything</h3><p>Analytics, replays, errors and logs stitched together while the question is still warm.</p><a href="#tabs">Pipe in outside data</a></div>
+    </div>
+  </div>
+</template>
+
+<template id="data-table" data-name="Product interface · dark demo and live events" data-w="680">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 26px; }
+    .interface { height: 360px; display: grid; grid-template-columns: 1.02fr .98fr; border: 1px solid var(--taste-line); border-radius: 6px; overflow: hidden; background: var(--taste-paper); box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .dark { position: relative; background: #0f0f10; color: white; padding: 18px; overflow: hidden; }
+    .dark:before { content:""; position:absolute; inset:58px 0 0; background: linear-gradient(90deg,transparent 49%,rgba(255,255,255,.06) 50%,transparent 51%),linear-gradient(0deg,transparent 49%,rgba(255,255,255,.05) 50%,transparent 51%); background-size: 112px 74px; opacity:.75; }
+    .head { position: relative; display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+    .head b { width: 28px; height: 28px; border-radius: 50%; background: var(--taste-accent); color: #111; display: grid; place-items: center; }
+    .status { margin-left: auto; font-size: 11px; color: #d9d9d9; border: 1px solid #2e2e33; border-radius: 999px; padding: 3px 8px; }
+    .status:before { content:""; display:inline-block; width:6px; height:6px; border-radius:50%; background:#36c46f; margin-right:5px; }
+    .pin { position: absolute; left: 62%; top: 33%; width: 20px; height: 20px; border-radius: 50%; background: #1d4aff; border: 4px solid rgba(47,128,250,.35); box-shadow: 0 0 0 2px #1d4aff; }
+    .bubble { position: absolute; left: 18px; bottom: 89px; background: #1c1c1e; border: 1px solid #2e2e33; border-radius: 999px; padding: 8px 13px; font-size: 13px; }
+    .chips { position: absolute; left: 18px; bottom: 52px; display: flex; gap: 8px; }
+    .chips span { border: 1px solid #2e2e33; border-radius: 999px; padding: 4px 9px; color: #ddd; font-size: 11px; }
+    .input { position: absolute; left: 18px; right: 18px; bottom: 12px; height: 34px; border: 1px solid #2e2e33; border-radius: 999px; background: #141416; color: #777; padding: 8px 14px; box-sizing: border-box; font-size: 13px; }
+    .events { min-width: 0; font-size: 12px; line-height: 16px; }
+    .eventshead { height: 38px; display: flex; align-items: center; padding: 0 13px; border-bottom: 1px solid var(--taste-line); font-size: 13px; font-weight: 700; }
+    .eventshead:before { content:""; width: 7px; height: 7px; border-radius: 50%; background: #6aa84f; margin-right: 8px; }
+    .icons { margin-left: auto; display: flex; gap: 5px; }
+    .icons i { width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--taste-line); display: inline-block; background: #fff; }
+    .icons i:nth-child(1){background:#2f80fa}.icons i:nth-child(2){background:#65675e}.icons i:nth-child(3){background:#6aa84f}.icons i:nth-child(4){background:#111}
+    .cols,.row { display: grid; grid-template-columns: 1.1fr 1.05fr .42fr; gap: 8px; padding: 0 13px; align-items: center; }
+    .cols { height: 29px; color: var(--taste-ink-soft); background: #eeefe9; font-size: 10px; letter-spacing: .03em; }
+    .row { height: 38px; border-bottom: 1px solid #e5e7e0; font-weight: 500; min-width: 0; }
+    .row.hot { background: rgba(247,165,1,.13); }
+    .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .event:before { content:""; display:inline-block; width:14px; height:14px; border-radius:4px; background:#2f80fa; margin-right:7px; vertical-align:-3px; }
+    .row:nth-child(odd) .event:before { background:#eb9d2a; }
+    .row em { color: var(--taste-ink-soft); font-style: normal; }
+    .person { color: #8a6500; }
+  </style>
+  <div class="wrap">
+    <div class="interface">
+      <div class="dark"><div class="head"><b>✳</b>Retrieval <span class="status">14 agents online</span></div><div class="pin"></div><div class="bubble">Hi — where should this answer go?</div><div class="chips"><span>Book a demo</span><span>Inspect data</span><span>Pricing</span></div><div class="input">Ask about the launch…</div></div>
+      <div class="events">
+        <div class="eventshead">Live events <span class="icons"><i></i><i></i><i></i><i></i></span></div>
+        <div class="cols"><span>EVENT</span><span>PERSON</span><span>WHEN</span></div>
+        <div class="row hot"><span class="event">$pageview <em>/tour</em></span><span class="person">jo@example.com</span><span><em>now</em></span></div>
+        <div class="row"><span class="event">$autocapture <em>clicked "Start"</em></span><span>lee@example.com</span><span><em>3s ago</em></span></div>
+        <div class="row"><span class="event">$autocapture <em>opened docs</em></span><span>sam@example.com</span><span><em>5s ago</em></span></div>
+        <div class="row"><span class="event">$pageview <em>/pricing</em></span><span>max@example.com</span><span><em>8s ago</em></span></div>
+        <div class="row"><span class="event">$pageview <em>/tour</em></span><span>ana@example.com</span><span><em>11s ago</em></span></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<template id="receipt" data-name="Receipt · monospace invoice with a joke" data-w="470">
+  <style>
+    :host { display: block; background: var(--taste-ground); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px 70px; }
+    .receipt { position: relative; width: 300px; margin: auto; background: white; padding: 22px 24px 34px; box-shadow: 0 1px 2px rgba(0,0,0,.08); font-family: var(--taste-mono); color: #111; }
+    .receipt:after { content:""; position:absolute; left:0; right:0; bottom:-10px; height:10px; background: linear-gradient(-45deg, transparent 8px, white 0) 0 0/16px 16px repeat-x, linear-gradient(45deg, transparent 8px, white 0) 8px 0/16px 16px repeat-x; }
+    .row { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; line-height: 18px; margin-top: 14px; }
+    .row:first-child { margin-top: 0; }
+    .row b { font-weight: 700; white-space: nowrap; }
+    .sub { margin: 2px 0 0; color: var(--taste-ink-soft); font-family: var(--taste-sans); font-size: 13px; line-height: 17px; font-weight: 500; }
+    hr { border: 0; border-top: 1px dashed #9ea096; margin: 16px 0 10px; }
+    .total { align-items: baseline; font-weight: 700; }
+    .total strong { background: rgba(47,128,250,.18); color: var(--taste-blue); padding: 0 3px; font-size: 17px; letter-spacing: .02em; }
+    .barcode { height: 44px; margin: 14px 0 7px; background: repeating-linear-gradient(90deg,#eb9d2a 0 5px,transparent 5px 9px,#eb9d2a 9px 13px,transparent 13px 18px); }
+    .note { font-family: var(--taste-sans); color: var(--taste-ink-soft); font-size: 13px; margin: 0 0 15px; }
+    .hand { font-family: "Reenie Beanie", cursive; font-size: 29px; line-height: 28px; transform: rotate(-1deg); }
+  </style>
+  <div class="wrap">
+    <div class="receipt">
+      <div class="row"><span>LOG RECORDS</span><b>22.4 billion</b></div><p class="sub">12.8 million copies of a very long book</p>
+      <div class="row"><span>AGENT CALLS</span><b>58.1 million</b></div><p class="sub">29.3% of them asked twice</p>
+      <div class="row"><span>REPORTS</span><b>4,211</b></div><p class="sub">one every 21 seconds</p>
+      <div class="row"><span>QUICK CALLS REQUIRED</span><b>0</b></div><p class="sub">you can buy one if you <em>really</em> want</p>
+      <hr><div class="row total"><span>TOTAL</span><strong>104,426,095,717</strong></div><p class="sub" style="text-align:right">so far today, estimated</p><hr>
+      <div class="barcode" aria-hidden="true"></div><p class="note">30 days of rows read, as a barcode</p><div class="hand">Thank you for your data</div>
+    </div>
+  </div>
+</template>
+
+<template id="motion" data-name="Motion · hand marks, bars and live ping" data-w="560">
+  <style>
+    :host { display: block; background: var(--taste-paper); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; display: grid; gap: 24px; }
+    .sentence { font-size: 17px; line-height: 25.5px; font-weight: 500; color: #374151; }
+    .markline { position: relative; color: #111827; font-weight: 700; }
+    .markline svg { position: absolute; left: -3px; right: -3px; bottom: -5px; width: calc(100% + 6px); height: 9px; overflow: visible; }
+    .markline path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: dash .42s ease-out infinite alternate; }
+    .markline path:nth-child(2) { animation-delay: .18s; }
+    @keyframes dash { to { stroke-dashoffset: 0; } }
+    .bars { display: flex; align-items: end; gap: 6px; height: 72px; padding: 12px; border: 1px solid var(--taste-line); border-radius: 6px; background: #fff; }
+    .bars i { width: 14px; border-radius: 2px 2px 0 0; background: var(--taste-accent); transform-origin: bottom; animation: grow .7s cubic-bezier(.22,1,.36,1) infinite alternate; }
+    .bars i:nth-child(1){height:20%}.bars i:nth-child(2){height:42%;animation-delay:.06s}.bars i:nth-child(3){height:31%;animation-delay:.12s}.bars i:nth-child(4){height:66%;animation-delay:.18s}.bars i:nth-child(5){height:48%;animation-delay:.24s}.bars i:nth-child(6){height:84%;animation-delay:.3s}.bars i:nth-child(7){height:58%;animation-delay:.36s}.bars i:nth-child(8){height:72%;animation-delay:.42s}
+    @keyframes grow { from { transform: scaleY(.08); } to { transform: scaleY(1); } }
+    .live { display: flex; align-items: center; gap: 9px; color: var(--taste-ink-soft); font-size: 13px; font-weight: 600; }
+    .dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #36c46f; }
+    .dot:after { content:""; position:absolute; inset:0; border-radius:50%; background:#36c46f; animation: ping 1.6s cubic-bezier(.4,0,.2,1) infinite; }
+    @keyframes ping { 75%,100% { opacity: 0; transform: scale(2); } }
+    .controls { display: flex; align-items: center; justify-content: space-between; }
+    .pause { border: 1px solid var(--taste-line); background: white; color: var(--taste-ink); border-radius: 4px; padding: 5px 9px; font: 600 12px/16px var(--taste-sans); cursor: pointer; }
+    .pause:focus-visible { outline: 2px solid var(--taste-blue); outline-offset: 2px; }
+    .paused * { animation-play-state: paused !important; }
+    @media (prefers-reduced-motion: reduce) { .markline path { stroke-dashoffset: 0; animation: none; } .bars i { animation: none; } .dot:after { animation: none; opacity: 0; } }
+  </style>
+  <div class="wrap">
+    <div class="sentence">Trace the path from <span class="markline">first wobble<svg viewBox="0 0 100 9" preserveAspectRatio="none"><path d="M1 5 C24 2, 54 8, 99 4" pathLength="100"/><path d="M98 7 C70 4, 31 8, 2 6" pathLength="100"/></svg></span> to the fix.</div>
+    <div class="bars" aria-label="Animated rows-read bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="controls"><div class="live"><span class="dot"></span>Live events settling into place</div><button class="pause" type="button">Pause</button></div>
+  </div>
+</template>
+
+<template id="application" data-name="Application · agent memory settings" data-w="620">
+  <style>
+    :host { display: block; background: var(--taste-grass); color: var(--taste-ink); font-family: var(--taste-sans); }
+    .wrap { padding: 28px; }
+    .dialog { border-radius: 16px; background: var(--taste-ground); box-shadow: 0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1); overflow: hidden; }
+    .chrome { height: 38px; display: flex; align-items: center; justify-content: flex-end; gap: 14px; padding: 0 16px; color: #23251d; opacity: .78; }
+    .chrome i { width: 11px; height: 11px; border: 1.6px solid currentColor; border-radius: 2px; }
+    .chrome b { width: 14px; height: 14px; position: relative; }
+    .chrome b:before,.chrome b:after { content:""; position:absolute; left:0; top:6px; width:14px; height:1.6px; background:currentColor; transform:rotate(45deg); }
+    .chrome b:after { transform:rotate(-45deg); }
+    .body { padding: 8px 24px 24px; }
+    h2 { margin: 0 0 5px; font-size: 24px; line-height: 32px; font-weight: 700; letter-spacing: -.6px; color: #111827; }
+    .sub { margin: 0 0 18px; color: var(--taste-ink-soft); font-size: 15px; line-height: 22.5px; font-weight: 500; }
+    .card { background: var(--taste-paper); border: 1px solid var(--taste-line); border-radius: 6px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+    .field { display: grid; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 13px; line-height: 16px; font-weight: 700; }
+    input[type="text"] { height: 36px; border: 1px solid #d2d3cc; border-radius: 5px; background: #eeefe9; padding: 0 10px; font: 500 14px/20px var(--taste-sans); color: var(--taste-ink); }
+    input[type="text"]:focus { outline: 2px solid var(--taste-blue); outline-offset: 1px; border-color: var(--taste-blue); }
+    .check { display: flex; align-items: center; gap: 9px; margin: 10px 0; color: var(--taste-ink-soft); font-size: 14px; font-weight: 500; }
+    .check input { accent-color: #6aa84f; width: 16px; height: 16px; }
+    .meter { margin: 12px 0 16px; }
+    .meter span { display: flex; justify-content: space-between; color: var(--taste-ink-soft); font: 500 11px/16px var(--taste-mono); text-transform: uppercase; }
+    .track { height: 8px; border-radius: 999px; background: #eeefe9; border: 1px solid #d2d3cc; overflow: hidden; }
+    .track i { display: block; width: 68%; height: 100%; background: var(--taste-blue); }
+    .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .push { position: relative; min-width: 128px; height: 40px; border: 1.5px solid #b17816; border-radius: 8px; background: var(--taste-accent-shadow); padding: 0; cursor: pointer; font: 700 14px/18px var(--taste-sans); color: var(--taste-ink); }
+    .push span { position: absolute; inset: -1.5px; display: grid; place-items: center; border: 1.5px solid #b17816; border-radius: 8px; transform: translateY(-4px); transition: transform .2s cubic-bezier(0,0,.2,1); }
+    .push.orange span { background: var(--taste-accent); }
+    .push.white span { background: white; }
+    .push:hover span { transform: translateY(-6px); }
+    .push:active span { transform: translateY(-2px); }
+    .push:focus-visible { outline: 2px solid var(--taste-blue); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { .push span { transition: none; } }
+  </style>
+  <div class="wrap">
+    <div class="dialog">
+      <div class="chrome"><i></i><b></b></div>
+      <div class="body">
+        <h2>Agent memory</h2>
+        <p class="sub">Choose what the product remembers before it answers.</p>
+        <div class="card">
+          <div class="field"><label for="memory-name">Memory space</label><input id="memory-name" type="text" value="Launch investigation"></div>
+          <label class="check"><input type="checkbox" checked> Include session replays</label>
+          <label class="check"><input type="checkbox" checked> Attach warehouse context</label>
+          <label class="check"><input type="checkbox"> Let agents speculate wildly</label>
+          <div class="meter"><span><span>Context coverage</span><span>68%</span></span><div class="track"><i></i></div></div>
+          <div class="actions"><button type="button" class="push white"><span>Inspect</span></button><button type="button" class="push orange"><span>Save memory</span></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+  taste.setup('signature', (root) => {
+    const canvas = root.querySelector('canvas.wallpaper')
+    const ctx = canvas.getContext('2d')
+    const rand = (() => { let s = 43; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 })()
+    let blades = []
+    function make(w, h) {
+      blades = []
+      for (let i = 0; i < 168; i++) {
+        const edge = rand()
+        blades.push({
+          x: edge < .37 ? rand() * 125 : edge < .74 ? 1315 + rand() * 125 : rand() * w,
+          y: edge < .74 ? 45 + rand() * 805 : 745 + rand() * 145,
+          len: 36 + rand() * 92,
+          bend: -46 + rand() * 92,
+          width: 1.8 + rand() * 3.1,
+          tone: rand()
+        })
+      }
+    }
+    function draw() {
+      const w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2)
+      if (!w || !h) return
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      if (!blades.length) make(w, h)
+      const sky = ctx.createLinearGradient(0, 0, 0, h)
+      sky.addColorStop(0, '#a8bb80'); sky.addColorStop(.55, '#91a76d'); sky.addColorStop(1, '#7f9759')
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h)
+      ctx.globalAlpha = 1
+      for (const b of blades) {
+        const dark = b.tone < .34
+        ctx.strokeStyle = b.tone > .86 ? 'rgba(238,231,188,.48)' : dark ? 'rgba(70,90,28,.46)' : b.tone < .7 ? 'rgba(218,228,181,.4)' : 'rgba(106,128,72,.4)'
+        ctx.lineWidth = b.width
+        ctx.lineCap = 'round'
+        ctx.beginPath()
+        ctx.moveTo(b.x, b.y)
+        ctx.quadraticCurveTo(b.x + b.bend * .25, b.y - b.len * .55, b.x + b.bend, b.y - b.len)
+        ctx.stroke()
+      }
+      // small cream tent, drawn as an original simple illustration
+      const tx = 1295, ty = 666
+      ctx.fillStyle = 'rgba(59,75,28,.18)'
+      ctx.beginPath(); ctx.ellipse(tx + 68, ty + 110, 98, 20, -.08, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = '#efe8c7'
+      ctx.strokeStyle = '#7a744e'; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.moveTo(tx, ty + 112); ctx.quadraticCurveTo(tx + 25, ty + 38, tx + 70, ty + 12); ctx.quadraticCurveTo(tx + 107, ty + 46, tx + 124, ty + 112); ctx.closePath(); ctx.fill(); ctx.stroke()
+      ctx.fillStyle = '#dfd2a8'
+      ctx.beginPath(); ctx.moveTo(tx + 46, ty + 112); ctx.quadraticCurveTo(tx + 59, ty + 61, tx + 70, ty + 12); ctx.quadraticCurveTo(tx + 82, ty + 62, tx + 92, ty + 112); ctx.closePath(); ctx.fill()
+      // a tiny original woodland critter peeking from the tent flap
+      ctx.fillStyle = '#51402f'
+      ctx.beginPath(); ctx.ellipse(tx + 70, ty + 103, 17, 12, 0, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = '#6a543e'
+      for (let i = 0; i < 8; i++) {
+        const sx = tx + 56 + i * 4
+        ctx.beginPath(); ctx.moveTo(sx, ty + 101); ctx.lineTo(sx + 2, ty + 86 - (i % 2) * 4); ctx.lineTo(sx + 4, ty + 101); ctx.closePath(); ctx.fill()
+      }
+      ctx.fillStyle = '#ead8b7'
+      ctx.beginPath(); ctx.ellipse(tx + 79, ty + 103, 8, 7, 0, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = '#1b1712'
+      ctx.beginPath(); ctx.arc(tx + 82, ty + 101, 1.4, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = 'rgba(104,133,67,.55)'
+      for (let i = 0; i < 35; i++) {
+        const x = tx + 8 + rand() * 112, y = ty + 28 + rand() * 76
+        ctx.beginPath(); ctx.arc(x, y, 1.4 + rand() * 1.6, 0, Math.PI * 2); ctx.fill()
+      }
+    }
+    draw()
+    const ro = new ResizeObserver(draw)
+    ro.observe(canvas)
+    return () => ro.disconnect()
+  })
+
+  taste.setup('tabs', (root) => {
+    const tabs = [...root.querySelectorAll('.tab')]
+    const select = (active) => tabs.forEach((tab) => tab.setAttribute('aria-selected', String(tab === active)))
+    const onClick = (event) => select(event.currentTarget)
+    tabs.forEach((tab) => tab.addEventListener('click', onClick))
+    return () => tabs.forEach((tab) => tab.removeEventListener('click', onClick))
+  })
+
+  taste.setup('motion', (root) => {
+    const wrap = root.querySelector('.wrap')
+    const button = root.querySelector('.pause')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { button.hidden = true; return }
+    let paused = false
+    const toggle = () => { paused = !paused; wrap.classList.toggle('paused', paused); button.textContent = paused ? 'Play' : 'Pause' }
+    button.addEventListener('click', toggle)
+    return () => button.removeEventListener('click', toggle)
+  })
+</script>
+</body>
+</html>

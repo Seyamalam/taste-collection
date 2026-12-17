@@ -9,6 +9,14 @@
       "captured": "2026-12-17",
       "path": "taste/ardia-dev/",
       "entry": "taste/ardia-dev/index.html"
+    },
+    {
+      "id": "posthog-com",
+      "title": "PostHog",
+      "source": "https://posthog.com/",
+      "captured": "2026-12-17",
+      "path": "taste/posthog-com/",
+      "entry": "taste/posthog-com/index.html"
     }
   ]
 }
